@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Register · a risograph game</title>
+    <meta
+      name="description"
+      content="A small risograph game. Line the second ink plate up with the first, then register the sheet. Designed by Niazur Rahman."
+    />
+    <meta name="author" content="Niazur Rahman" />
+    <meta name="theme-color" content="#2A1233" id="themeColor" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Familjen+Grotesk:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Gloock&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      (function () {
+        var theme = "night";
+        try {
+          var saved = localStorage.getItem("register-theme");
+          if (saved === "lamp" || saved === "night") theme = saved;
+        } catch (e) {}
+        var query = "";
+        try {
+          query = new URLSearchParams(location.search).get("theme") || "";
+        } catch (e) {}
+        if (query === "lamp" || query === "night") theme = query;
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = theme === "lamp" ? "light" : "dark";
+        var meta = document.getElementById("themeColor");
+        if (meta) meta.setAttribute("content", theme === "lamp" ? "#F3EBDD" : "#2A1233");
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#sheet">Skip to the sheet</a>
+    <noscript>
+      <p class="wrap noscript">JavaScript is off, so the plate cannot be moved.</p>
+    </noscript>
+
+    <header class="wrap mast">
+      <div>
+        <p class="wordmark">Register</p>
+        <p class="dek">A second plate, out of true. Bring it back onto the first.</p>
+      </div>
+      <button type="button" class="text-btn" id="theme-toggle" aria-pressed="false">
+        <span class="when-night">Lamp</span>
+        <span class="when-lamp">Night</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="wrap spread" id="play">
+        <div class="column">
+          <p class="kicker fig" id="round-index">01 / 08</p>
+          <h1 id="round-name">First pull</h1>
+          <p class="lede" id="round-dek">A small shift. The rose plate has only wandered.</p>
+          <p class="quiet" id="step-note">This pull is a shift only. The grid is coarse.</p>
+
+          <div class="verdict" id="verdict" hidden>
+            <p class="verdict-score fig" id="verdict-score">0</p>
+            <p class="verdict-note" id="verdict-note"></p>
+          </div>
+
+          <p class="so-far">So far <span class="fig" id="so-far">0</span></p>
+
+          <div class="plate-tools">
+            <p class="holds-label fig" id="pose-label">Plate free</p>
+            <div class="actions">
+              <button type="button" class="hold" id="turn-left" hidden>Turn left</button>
+              <button type="button" class="hold" id="turn-right" hidden>Turn right</button>
+              <button type="button" class="hold" id="return-plate">Return the plate</button>
+            </div>
+          </div>
+
+          <div class="actions commit-row">
+            <button type="button" class="sink" id="register-sheet">Register</button>
+            <button type="button" class="hold" id="next-sheet" hidden>Next sheet</button>
+          </div>
+
+          <details class="howto">
+            <summary>How to play</summary>
+            <p>
+              The saffron ink is already on the paper. The dusty rose plate is the loose one.
+              Drag it, or nudge it with the arrows. Hold Shift for a finer step. Once the drum
+              can slip, turn the plate with the buttons or the bracket keys. When the two
+              impressions sit as one, press Register, or Enter. The score is the leftover
+              shift and turn, not a guess from the picture. After the lock, a hairline shows
+              where the plate should have sat.
+            </p>
+          </details>
+
+          <p class="hint">
+            Drag the rose plate, or use the arrows. Shift is finer. Brackets turn it. Enter registers the sheet.
+          </p>
+
+          <div class="seed-row">
+            <label class="fig" for="seed">Job</label>
+            <input id="seed" class="fig" type="text" maxlength="40" autocomplete="off" spellcheck="false" />
+          </div>
+          <p class="seed-note">Enter prints that word from the first sheet. The same word prints the same job. A blank word uses today’s date.</p>
+        </div>
+
+        <div class="bench">
+          <div class="sheet-wrap">
+            <svg
+              class="sheet"
+              id="sheet"
+              viewBox="0 0 100 128"
+              role="application"
+              aria-label="Printed sheet. Drag the rose plate into register with the saffron key."
+              tabindex="0"
+            ></svg>
+          </div>
+          <p class="sheet-caption fig" id="sheet-caption">Key in saffron · second plate in rose</p>
+        </div>
+      </section>
+
+      <section class="wrap proof" id="proof" hidden>
+        <p class="kicker fig">Proof</p>
+        <p class="rank" id="rank">Out of register</p>
+        <p class="total-line">
+          <span class="score fig" id="total-score">0</span>
+          <span class="outof">out of 1000</span>
+        </p>
+        <div class="share">
+          <label class="sr-only" for="share-line">Result to copy</label>
+          <input id="share-line" class="fig" type="text" readonly />
+          <div class="share-actions">
+            <button type="button" class="hold" id="copy-result">Copy</button>
+          </div>
+        </div>
+        <p class="best-line" id="best-line">Best · none yet</p>
+        <ol class="proof-list" id="proof-list"></ol>
+        <div class="proof-actions actions">
+          <button type="button" class="sink" id="again">Print another job</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot">
+        <p><a href="https://www.niazur.me">Designed by Niazur Rahman</a></p>
+        <p class="fig" id="best-foot">Best · none yet</p>
+      </div>
+    </footer>
+
+    <div class="sr-only" id="live" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
